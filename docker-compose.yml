@@ -1,0 +1,95 @@
+services:
+  plex:
+    image: lscr.io/linuxserver/plex:latest
+    container_name: plex
+    network_mode: host
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Kentucky/Louisville
+      - VERSION=docker
+      - PLEX_CLAIM=claim-x1MyCsPHiz8QXzhSR9aK
+    volumes:
+      - ./config/plex:/config
+      - ./data/media:/data/media
+    restart: unless-stopped
+
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    restart: unless-stopped
+    ports:
+      - "9696:9696"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Kentucky/Louisville
+    volumes:
+      - ./config/prowlarr:/config
+
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest
+    container_name: sonarr
+    restart: unless-stopped
+    ports:
+      - "8989:8989"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Kentucky/Louisville
+    volumes:
+      - ./config/sonarr:/config
+      - ./data/media/series:/series
+      - ./downloads:/downloads
+
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    restart: unless-stopped
+    ports:
+      - "7878:7878"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Kentucky/Louisville
+    volumes:
+      - ./config/radarr:/config
+      - ./data/media/movies:/movies
+      - ./downloads:/downloads
+
+  nzbget:
+    image: lscr.io/linuxserver/nzbget:latest
+    container_name: nzbget
+    ports:
+      - "6789:6789"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Kentucky/Louisville
+    volumes:
+      - ./config/nzbget:/config
+      - ./downloads:/downloads
+    restart: always
+
+  overseerr:
+    image: lscr.io/linuxserver/overseerr:latest
+    container_name: overseerr
+    restart: unless-stopped
+    ports:
+      - "5055:5055"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Kentucky/Louisville
+    volumes:
+      - ./config/overseerr:/config
+
+# volumes:
+#   media:
+#     driver: local
+#     driver_opts:
+#       type: none
+#       o: bind
+#       # Enter the path to your storage folder here:
+#       # Try to make sure that this has a lot of space : D 
+#       device: /mnt/onetouch8TB/library
